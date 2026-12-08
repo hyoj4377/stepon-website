@@ -562,5 +562,49 @@ window.STEPON_CONFIG = {
  }
 })();
 </script>
-<!-- floating-consult:end --></body>
+<!-- floating-consult:end --><!-- naver-analytics:start -->
+<script type="text/javascript">
+(function () {
+  'use strict';
+  if (window.__steponNaverAnalytics) return;
+
+  // Never measure previews or URLs/referrers that may contain submitted data.
+  function safePage() {
+    if (location.protocol !== 'https:' || location.hostname !== 'hyoj4377.github.io') return false;
+    if (!/^\/stepon-website\/(?:index\.html|(?:(?:regions|guides)\/[a-z0-9\/-]*(?:index\.html)?)?)$/.test(location.pathname)) return false;
+    if (location.search || location.hash) return false;
+    var current = new URL(location.href);
+    if (current.username || current.password) return false;
+    if (document.referrer) {
+      try {
+        var referrer = new URL(document.referrer);
+        if (referrer.search || referrer.hash || referrer.username || referrer.password) return false;
+      } catch (_) { return false; }
+    }
+    return true;
+  }
+  if (!safePage()) return;
+  var state = window.__steponNaverAnalytics = { started: true, sent: false };
+
+  // Official Naver page-view setup; no input values, contact URLs or custom data.
+  if (!window.wcs_add) window.wcs_add = {};
+  window.wcs_add["wa"] = "200eb5bf1562360";
+  var script = document.createElement('script');
+  script.type = 'text/javascript';
+  script.src = 'https://wcs.pstatic.net/wcslog.js';
+  script.async = true;
+  script.referrerPolicy = 'no-referrer';
+  script.onload = function () {
+    if (state.sent || !safePage()) return;
+    if (window.wcs && typeof window.wcs_do === 'function') {
+      state.sent = true;
+      try { window.wcs_do(); } catch (_) { /* Keep the website usable if analytics fails. */ }
+    }
+  };
+  script.onerror = function () { /* Analytics failure must not affect navigation. */ };
+  document.body.appendChild(script);
+})();
+</script>
+<!-- naver-analytics:end -->
+</body>
 </html>

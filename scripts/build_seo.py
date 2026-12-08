@@ -210,7 +210,21 @@ class Builder:
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#112c40"><link rel="icon" href="https://hyoj4377.github.io/stepon-website/assets/favicon.png" type="image/png" sizes="192x192"><title>{esc(title)}</title><meta name="description" content="{esc(description)}"><link rel="canonical" href="{esc(self.canonical(path))}"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(description)}"><meta property="og:url" content="{esc(self.canonical(path))}"><meta property="og:type" content="website"><style>{CSS}{extra_css}{(ROOT / "assets/styles/readability.css").read_text()}</style></head>
 <body><a class="skip" href="#main">본문으로 바로가기</a><header><div class="wrap header-inner">{brand}<nav aria-label="안내 페이지 탐색">{nav}</nav></div></header>
 <div class="wrap breadcrumb"><a href="{esc(home)}">홈</a><span aria-hidden="true">/</span><a href="{esc(hub)}">전국 과외 안내</a><span aria-hidden="true">/</span><span aria-current="page">{esc(label)}</span></div>
-<main id="main">{content}</main><footer class="footer"><div class="wrap">{brand}<div class="footer-links">{self.nav_link(path, 'regions/index.html', '전국 과외 안내')}{self.phone()}<a href="{esc(self.site['kakao_url'])}" target="_blank" rel="noopener noreferrer">카카오채널 ↗</a><a href="{esc(self.site['blog_url'])}" target="_blank" rel="noopener noreferrer">블로그 ↗</a><a href="{esc(self.site['instagram_url'])}" target="_blank" rel="noopener noreferrer" aria-label="인스타그램, 새 탭"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg><span>인스타그램 ↗</span></a></div><p class="copyright">STEP ON · 학생의 성장을 함께 디자인합니다</p></div></footer><a class="mobile-cta" href="{esc(self.site['consultation_url'])}" target="_blank" rel="noopener noreferrer">무료 시강 상담 <span aria-hidden="true">↗</span></a>{self.floating_consult()}</body></html>\n'''
+<main id="main">{content}</main><footer class="footer"><div class="wrap">{brand}<div class="footer-links">{self.nav_link(path, 'regions/index.html', '전국 과외 안내')}{self.phone()}<a href="{esc(self.site['kakao_url'])}" target="_blank" rel="noopener noreferrer">카카오채널 ↗</a><a href="{esc(self.site['blog_url'])}" target="_blank" rel="noopener noreferrer">블로그 ↗</a><a href="{esc(self.site['instagram_url'])}" target="_blank" rel="noopener noreferrer" aria-label="인스타그램, 새 탭"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg><span>인스타그램 ↗</span></a></div><p class="copyright">STEP ON · 학생의 성장을 함께 디자인합니다</p></div></footer><a class="mobile-cta" href="{esc(self.site['consultation_url'])}" target="_blank" rel="noopener noreferrer">무료 시강 상담 <span aria-hidden="true">↗</span></a>{self.floating_consult()}{self.naver_analytics()}</body></html>\n'''
+
+    def naver_analytics(self):
+        return (ROOT / 'components' / 'naver-analytics.html').read_text(encoding='utf-8')
+
+    def sync_naver_analytics(self, content):
+        pattern = r'<!-- naver-analytics:start -->.*?<!-- naver-analytics:end -->\n?'
+        content, count = re.subn(pattern, '', content, flags=re.S)
+        if count > 1:
+            raise ValueError('Duplicate Naver analytics blocks')
+        if 'wcslog.js' in content or 'wcs_add' in content:
+            raise ValueError('Review existing unmarked Naver analytics before generating')
+        if content.count('</body>') != 1:
+            raise ValueError('Expected one body closing tag')
+        return content.replace('</body>', self.naver_analytics() + '</body>')
 
     def floating_consult(self, *, homepage=False):
         # Preserve the homepage's approved UI without changing all generated pages.
@@ -490,6 +504,7 @@ class Builder:
                 raise ValueError('Expected exactly one floating consultation component')
         else:
             home = home.replace('</body>', floating + '</body>')
+        home = self.sync_naver_analytics(home)
         if check and home != original_home:
             raise ValueError('Regenerate homepage shared components: python3 scripts/build_seo.py')
         files = {path: hashlib.sha256(content.encode()).hexdigest() for path, content in self.outputs.items()}
