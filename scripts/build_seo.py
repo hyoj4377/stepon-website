@@ -179,11 +179,23 @@ class Builder:
     def canonical(self, path):
         return self.base + path.removesuffix('index.html')
 
-    def consult(self, key='consultation_url', label='상담 신청하기'):
-        return f'<a class="button" href="{esc(self.site[key])}" target="_blank" rel="noopener noreferrer">{esc(label)} <span aria-hidden="true">↗</span></a>'
+    def consult(self, key='consultation_url', label='전화 상담하기'):
+        kind = 'trial' if '무료' in label else 'visit' if key == 'visit_url' else 'online' if key == 'online_url' else 'general'
+        labels = {'trial': '무료 시강 전화 상담', 'visit': '방문과외 전화 상담', 'online': '화상과외 전화 상담', 'general': '전화 상담하기'}
+        return f'<a class="button" data-phone-consult data-phone-kind="{kind}" href="{esc(self.site["phone_uri"])}"><span data-phone-label>{labels[kind]}</span> <span aria-hidden="true">↗</span></a>'
 
     def phone(self):
         return f'<a class="phone" href="{esc(self.site["phone_uri"])}">상담문의 {esc(self.site["phone"])}</a>'
+
+    def phone_consult(self):
+        component = (ROOT / 'components' / 'phone-consult.html').read_text(encoding='utf-8')
+        return component.replace('{{phone}}', esc(self.site['phone']))
+
+    def sync_phone_consult(self, content):
+        content, count = re.subn(r'<!-- phone-consult:start -->.*?<!-- phone-consult:end -->\n?', '', content, flags=re.S)
+        if count > 1:
+            raise ValueError('Duplicate phone consultation components')
+        return content.replace('<footer', self.phone_consult() + '<footer', 1)
 
     def nav_link(self, current, target, label):
         return f'<a href="{esc(self.link(current, target))}">{esc(label)}</a>'
@@ -207,10 +219,10 @@ class Builder:
         brand = f'<a class="brand" href="{esc(home)}"><img src="{self.logo}" width="160" height="160" alt="스텝온과외 공식 로고"><span>스텝온과외</span></a>'
         nav = ''.join(self.nav_link(path, target, name) for target, name in [('index.html', '홈'), ('regions/index.html', '전국 안내'), ('guides/visit/index.html', '방문과외'), ('guides/online/index.html', '화상과외')])
         return f'''<!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#112c40"><link rel="icon" href="https://hyoj4377.github.io/stepon-website/assets/favicon.png" type="image/png" sizes="192x192"><title>{esc(title)}</title><meta name="description" content="{esc(description)}"><link rel="canonical" href="{esc(self.canonical(path))}"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(description)}"><meta property="og:url" content="{esc(self.canonical(path))}"><meta property="og:type" content="website"><style>{CSS}{extra_css}{(ROOT / "assets/styles/readability.css").read_text()}</style></head>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#112c40"><link rel="icon" href="https://hyoj4377.github.io/stepon-website/assets/favicon.png" type="image/png" sizes="192x192"><title>{esc(title)}</title><meta name="description" content="{esc(description)}"><link rel="canonical" href="{esc(self.canonical(path))}"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(description)}"><meta property="og:url" content="{esc(self.canonical(path))}"><meta property="og:type" content="website"><link rel="stylesheet" href="/stepon-website/assets/phone-consultation/phone.css"><style>{CSS}{extra_css}{(ROOT / "assets/styles/readability.css").read_text()}</style></head>
 <body><a class="skip" href="#main">본문으로 바로가기</a><header><div class="wrap header-inner">{brand}<nav aria-label="안내 페이지 탐색">{nav}</nav></div></header>
 <div class="wrap breadcrumb"><a href="{esc(home)}">홈</a><span aria-hidden="true">/</span><a href="{esc(hub)}">전국 과외 안내</a><span aria-hidden="true">/</span><span aria-current="page">{esc(label)}</span></div>
-<main id="main">{content}</main><footer class="footer"><div class="wrap">{brand}<div class="footer-links">{self.nav_link(path, 'regions/index.html', '전국 과외 안내')}{self.phone()}<a href="{esc(self.site['kakao_url'])}" target="_blank" rel="noopener noreferrer">카카오채널 ↗</a><a href="{esc(self.site['blog_url'])}" target="_blank" rel="noopener noreferrer">블로그 ↗</a><a href="{esc(self.site['instagram_url'])}" target="_blank" rel="noopener noreferrer" aria-label="인스타그램, 새 탭"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg><span>인스타그램 ↗</span></a></div><p class="copyright">STEP ON · 학생의 성장을 함께 디자인합니다</p></div></footer><a class="mobile-cta" href="{esc(self.site['consultation_url'])}" target="_blank" rel="noopener noreferrer">무료 시강 상담 <span aria-hidden="true">↗</span></a>{self.floating_consult()}{self.naver_analytics()}</body></html>\n'''
+<main id="main">{content}</main>{self.phone_consult()}<footer class="footer"><div class="wrap">{brand}<div class="footer-links">{self.nav_link(path, 'regions/index.html', '전국 과외 안내')}{self.phone()}<a href="{esc(self.site['kakao_url'])}" target="_blank" rel="noopener noreferrer">카카오채널 ↗</a><a href="{esc(self.site['blog_url'])}" target="_blank" rel="noopener noreferrer">블로그 ↗</a><a href="{esc(self.site['instagram_url'])}" target="_blank" rel="noopener noreferrer" aria-label="인스타그램, 새 탭"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg><span>인스타그램 ↗</span></a></div><p class="copyright">STEP ON · 학생의 성장을 함께 디자인합니다</p></div></footer><a class="mobile-cta" data-phone-consult data-phone-kind="trial" href="{esc(self.site['phone_uri'])}"><span data-phone-label>무료 시강 전화 상담</span> <span aria-hidden="true">↗</span></a>{self.floating_consult()}{self.naver_analytics()}</body></html>\n'''
 
     def naver_analytics(self):
         return (ROOT / 'components' / 'naver-analytics.html').read_text(encoding='utf-8')
@@ -504,6 +516,7 @@ class Builder:
                 raise ValueError('Expected exactly one floating consultation component')
         else:
             home = home.replace('</body>', floating + '</body>')
+        home = self.sync_phone_consult(home)
         home = self.sync_naver_analytics(home)
         if check and home != original_home:
             raise ValueError('Regenerate homepage shared components: python3 scripts/build_seo.py')

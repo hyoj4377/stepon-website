@@ -1,0 +1,14 @@
+.phone-contact-area{box-sizing:border-box;max-width:1120px;width:calc(100% - 40px);margin:32px auto;padding:20px 24px;border-top:1px solid #b69a68;border-bottom:1px solid #dfe5e6;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 22px;color:#173043;font-family:inherit}
+.phone-contact-info{min-width:0}
+.phone-contact-heading{margin:0 0 6px;font-size:16px;font-weight:600;line-height:1.6;color:#112c40}
+.phone-contact-number{display:inline-block;font-size:22px;font-weight:600;line-height:1.6;letter-spacing:.02em;user-select:text}
+.phone-contact-note{margin:7px 0 0;max-width:650px;font-size:13px;line-height:1.8;color:#63717a}
+.phone-copy-button{min-height:44px;padding:10px 18px;border:1px solid #b69a68;border-radius:5px;background:#112c40;color:#fff;font:inherit;font-size:14px;cursor:pointer}
+.phone-contact-status{flex-basis:100%;margin:0;font-size:12px;line-height:1.75;color:#315742;overflow-wrap:anywhere}
+.phone-contact-status:empty{display:none}
+.phone-copy-button:focus-visible,.phone-contact-number:focus-visible{outline:3px solid #28638e;outline-offset:4px}
+.stepon-floating button.stepon-floating-link{font-family:inherit;cursor:pointer;text-align:left}
+.stepon-floating .phone-floating-status{max-width:176px;margin:8px 0 0;font-size:12px;line-height:1.7;background:#fffdf7;color:#315742;border-radius:5px;overflow-wrap:anywhere}
+.stepon-floating .phone-floating-status:empty{display:none}
+@media(max-width:640px){.phone-contact-area{padding:18px 16px;margin:26px auto}.phone-contact-number{font-size:20px}.stepon-floating .phone-floating-status{max-width:158px}}
+@media(max-width:360px){.hero .button-row a[data-phone-consult]{white-space:normal;word-break:keep-all;flex-shrink:1;text-align:center;min-height:44px}}
